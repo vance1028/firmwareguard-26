@@ -153,9 +153,14 @@ func (s *Store) RevokeSession(token string, at time.Time) bool {
 	if !ok || session.RevokedAt != nil {
 		return false
 	}
-	session.RevokedAt = &at
-	s.sessions[token] = session
-	return true
+	session = revokedSessionCopy(session, at)
+	return session.RevokedAt != nil
+}
+
+func revokedSessionCopy(session Session, at time.Time) Session {
+	copy := session
+	copy.RevokedAt = &at
+	return copy
 }
 
 func (s *Store) AppendEvent(event Event) error {
